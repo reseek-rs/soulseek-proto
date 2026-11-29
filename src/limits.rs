@@ -69,8 +69,8 @@ pub const LIMIT_ATTRIBUTES_PER_FILE: usize = 64;
 
 /// Limits that an operator can configure.
 ///
-/// Every other limit is a constant. A value starts as [`Limits::DEFAULT`] and has its fields
-/// assigned from there.
+/// Every other limit is a constant. A value starts as [`Limits::DEFAULT`] and is changed with the
+/// `with_*` methods or by assigning its fields.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -108,6 +108,57 @@ impl Limits {
     files_per_search_response: LIMIT_FILES_PER_SEARCH_RESPONSE,
     directories_per_response: LIMIT_DIRECTORIES_PER_RESPONSE,
   };
+
+  /// Returns the limits with [`browse_message_bytes`](Self::browse_message_bytes) set to `bytes`.
+  #[must_use]
+  pub const fn with_browse_message_bytes(mut self, bytes: u32) -> Self {
+    self.browse_message_bytes = bytes;
+    self
+  }
+
+  /// Returns the limits with [`inflated_browse_bytes`](Self::inflated_browse_bytes) set to `bytes`.
+  #[must_use]
+  pub const fn with_inflated_browse_bytes(mut self, bytes: usize) -> Self {
+    self.inflated_browse_bytes = bytes;
+    self
+  }
+
+  /// Returns the limits with [`inflated_folder_bytes`](Self::inflated_folder_bytes) set to `bytes`.
+  #[must_use]
+  pub const fn with_inflated_folder_bytes(mut self, bytes: usize) -> Self {
+    self.inflated_folder_bytes = bytes;
+    self
+  }
+
+  /// Returns the limits with [`inflated_search_bytes`](Self::inflated_search_bytes) set to `bytes`.
+  #[must_use]
+  pub const fn with_inflated_search_bytes(mut self, bytes: usize) -> Self {
+    self.inflated_search_bytes = bytes;
+    self
+  }
+
+  /// Returns the limits with [`files_per_response`](Self::files_per_response) set to `count`.
+  #[must_use]
+  pub const fn with_files_per_response(mut self, count: usize) -> Self {
+    self.files_per_response = count;
+    self
+  }
+
+  /// Returns the limits with [`files_per_search_response`](Self::files_per_search_response) set to
+  /// `count`.
+  #[must_use]
+  pub const fn with_files_per_search_response(mut self, count: usize) -> Self {
+    self.files_per_search_response = count;
+    self
+  }
+
+  /// Returns the limits with [`directories_per_response`](Self::directories_per_response) set to
+  /// `count`.
+  #[must_use]
+  pub const fn with_directories_per_response(mut self, count: usize) -> Self {
+    self.directories_per_response = count;
+    self
+  }
 
   /// Returns the largest accepted frame `len` for `kind`, in bytes.
   pub fn frame_bytes(&self, kind: FrameKind) -> u32 {
@@ -215,6 +266,28 @@ mod tests {
     assert!(compressed.len() > body.len());
     let len = 4 + compressed.len() as u32;
     assert!(len <= limits.peer_message_bytes(PeerCode::SearchResponse));
+  }
+
+  #[test]
+  fn the_with_methods_set_their_fields_in_a_const() {
+    const LIMITS: Limits = Limits::DEFAULT
+      .with_browse_message_bytes(1)
+      .with_inflated_browse_bytes(2)
+      .with_inflated_folder_bytes(3)
+      .with_inflated_search_bytes(4)
+      .with_files_per_response(5)
+      .with_files_per_search_response(6)
+      .with_directories_per_response(7);
+    let expected = Limits {
+      browse_message_bytes: 1,
+      inflated_browse_bytes: 2,
+      inflated_folder_bytes: 3,
+      inflated_search_bytes: 4,
+      files_per_response: 5,
+      files_per_search_response: 6,
+      directories_per_response: 7,
+    };
+    assert_eq!(LIMITS, expected);
   }
 
   #[test]
