@@ -9,11 +9,12 @@ use soulseek_proto::{DecodeError, Limits, PeerMessage};
 /// inflate caps a fuzz input can reach: libFuzzer's inputs are at most 4 KiB by default, and a
 /// raw zlib stream of 4 KiB inflates to about 4 MiB (deflate tops out near 1032:1), so 1 MiB is
 /// within reach of the raw-stream mode
-pub const LIMITS: Limits = Limits {
-  inflated_browse_bytes: 1 << 20,
-  inflated_folder_bytes: 1 << 20,
-  inflated_search_bytes: 1 << 20,
-  ..Limits::DEFAULT
+pub const LIMITS: Limits = {
+  let mut limits = Limits::DEFAULT;
+  limits.inflated_browse_bytes = 1 << 20;
+  limits.inflated_folder_bytes = 1 << 20;
+  limits.inflated_search_bytes = 1 << 20;
+  limits
 };
 
 /// Builds a compressed peer frame from fuzz input: the low bit of `mode` picks whether `rest` is

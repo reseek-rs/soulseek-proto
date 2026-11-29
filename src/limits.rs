@@ -69,8 +69,10 @@ pub const LIMIT_ATTRIBUTES_PER_FILE: usize = 64;
 
 /// Limits that an operator can configure.
 ///
-/// Every other limit is a constant.
+/// Every other limit is a constant. A value starts as [`Limits::DEFAULT`] and has its fields
+/// assigned from there.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Limits {
   /// Maximum frame `len` of a browse response, in bytes.
