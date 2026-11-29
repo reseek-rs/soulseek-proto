@@ -13,7 +13,7 @@ limits and the data model. A client built on it is
 
 ```toml
 [dependencies]
-soulseek-proto = "0.3"
+soulseek-proto = "0.4"
 ```
 
 ```rust
