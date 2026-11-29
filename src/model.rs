@@ -24,7 +24,10 @@ pub enum UserPresence {
 }
 
 impl UserPresence {
-  pub(crate) fn from_u32(value: u32) -> Self {
+  /// Returns the state a wire value names.
+  ///
+  /// A value with no variant of its own is [`Unknown`](Self::Unknown).
+  pub fn from_u32(value: u32) -> Self {
     match value {
       0 => Self::Offline,
       1 => Self::Away,
@@ -33,7 +36,8 @@ impl UserPresence {
     }
   }
 
-  pub(crate) fn to_u32(self) -> u32 {
+  /// Returns the value of the state on the wire.
+  pub fn to_u32(self) -> u32 {
     match self {
       Self::Offline => 0,
       Self::Away => 1,
